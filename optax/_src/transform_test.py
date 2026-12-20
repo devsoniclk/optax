@@ -75,6 +75,21 @@ class TransformTest(parameterized.TestCase):
     test_utils.assert_tree_all_finite((params, updates, state))
     test_utils.assert_trees_all_equal_shapes(params, updates)
 
+  def test_scale_by_distance_over_gradients_state_dtype(self):
+    self.addCleanup(
+        jax.config.update,
+        'jax_enable_x64',
+        jax.config.x64_enabled,  # pyrefly: ignore[missing-attribute]
+    )
+    jax.config.update('jax_enable_x64', True)
+    params = {'w': jnp.array([1.0, -2.0], jnp.float32)}
+    updates = {'w': jnp.array([0.1, 0.2], jnp.float32)}
+    scaler = transform.scale_by_distance_over_gradients()
+    state = scaler.init(params)
+    self.assertEqual(state.grad_sum_of_squares['w'].dtype, jnp.float32)
+    new_updates, _ = scaler.update(updates, state, params)
+    self.assertEqual(new_updates['w'].dtype, jnp.float32)
+
   def test_apply_every(self):
     # The frequency of the application of sgd
     k = 4

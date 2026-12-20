@@ -1448,7 +1448,7 @@ def scale_by_distance_over_gradients(
         # Initial distance (needed to prevent zero step sizes).
         jax.tree.map(lambda x: reps_rel * (1 + _l2(x)), params),
         # Initial gradient sum-of-squares.
-        jax.tree.map(lambda x: jnp.zeros(1), params),
+        jax.tree.map(lambda x: jnp.zeros(1, dtype=param_dtype), params),
         # Initial params, cast to preferred precision.
         optax.tree.cast(params, param_dtype),
     )
